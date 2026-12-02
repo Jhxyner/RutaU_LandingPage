@@ -1,0 +1,34 @@
+# CI de RutaU Landing Page (HTML5, CSS3, JavaScript)
+# Cada push o Pull Request a main/develop revisa que existan los archivos del sitio
+# y que el JavaScript no tenga errores de sintaxis.
+# El despliegue (CD) lo hace el servicio de hosting automáticamente cuando main cambia.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verificar archivos del sitio
+        run: |
+          for f in index.html terminos.html css/variables.css js/config.js js/main.js js/i18n.js i18n/es_419.js i18n/en_US.js; do
+            test -f "$f" || { echo "Falta $f"; exit 1; }
+          done
+          echo "Todos los archivos existen"
+
+      - name: Revisar sintaxis de JavaScript
+        run: |
+          for f in js/*.js i18n/*.js; do
+            node --check "$f"
+          done
